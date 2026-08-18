@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Adicionar fotos{% endblock %}
+
+{% block corpo %}
+<header class="topo">
+  <div class="topo__linha">
+    <a href="/" class="marca">Catálogo<span>de fotos</span></a>
+    <a href="/" class="botao botao--fantasma">Voltar</a>
+  </div>
+</header>
+
+<main class="conteudo conteudo--estreito">
+  <p class="rotulo">passo único</p>
+  <h1 class="titulo-secao">Adicionar fotos</h1>
+  <p class="apoio">Pode mandar várias de uma vez. A foto é reduzida automaticamente para um tamanho que passa no WhatsApp, e o arquivo original fica guardado.</p>
+
+  <form method="post" action="/enviar" enctype="multipart/form-data" class="formulario" id="form-enviar">
+    <div class="campo">
+      <label class="rotulo" for="categoria">categoria existente</label>
+      <select name="categoria" id="categoria">
+        <option value="">— escolher —</option>
+        {% for c in categorias %}<option value="{{ c['categoria'] }}">{{ c['categoria'] }} ({{ c['total'] }})</option>{% endfor %}
+      </select>
+    </div>
+
+    <div class="campo">
+      <label class="rotulo" for="categoria_nova">ou criar uma nova</label>
+      <input type="text" name="categoria_nova" id="categoria_nova" placeholder="Chás, Especiarias, Grãos…" maxlength="60">
+    </div>
+
+    <label class="solta" for="arquivos" id="solta">
+      <span class="solta__titulo">Escolher fotos</span>
+      <span class="solta__texto">No celular abre a câmera ou a galeria. No computador, arraste os arquivos aqui.</span>
+      <input type="file" id="arquivos" name="arquivos" accept="image/*" multiple required hidden>
+    </label>
+
+    <div class="previa" id="previa"></div>
+
+    <button type="submit" class="botao botao--destaque botao--largo" id="botao-enviar">Enviar fotos</button>
+  </form>
+</main>
+{% endblock %}

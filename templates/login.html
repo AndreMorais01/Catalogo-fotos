@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar — Catálogo de fotos{% endblock %}
+
+{% block corpo %}
+<main class="entrada">
+  <div class="entrada__caixa">
+    <p class="rotulo">acesso interno</p>
+    <h1 class="entrada__titulo">Catálogo<br>de fotos</h1>
+    <p class="entrada__texto">As fotos dos produtos, prontas para mandar pro cliente.</p>
+
+    <form method="post" action="/entrar" class="entrada__form">
+      <label for="senha" class="rotulo">senha</label>
+      <input type="password" id="senha" name="senha" autocomplete="current-password" autofocus required>
+      {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
+      <button type="submit" class="botao botao--destaque">Entrar</button>
+    </form>
+  </div>
+</main>
+{% endblock %}

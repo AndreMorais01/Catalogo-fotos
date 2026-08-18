@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block titulo %}Catálogo de fotos{% endblock %}
+
+{% block corpo %}
+<header class="topo">
+  <div class="topo__linha">
+    <a href="/" class="marca">Catálogo<span>de fotos</span></a>
+    <div class="topo__acoes">
+      <a href="/enviar" class="botao botao--destaque">Adicionar fotos</a>
+      <a href="/sair" class="botao botao--fantasma">Sair</a>
+    </div>
+  </div>
+
+  <form method="get" action="/" class="busca">
+    <input type="search" name="q" value="{{ busca }}" placeholder="Buscar por nome ou categoria" autocomplete="off">
+    {% if categoria_ativa %}<input type="hidden" name="categoria" value="{{ categoria_ativa }}">{% endif %}
+    <button type="submit" class="botao botao--fantasma">Buscar</button>
+  </form>
+
+  <nav class="chips" aria-label="Categorias">
+    <a href="/{% if busca %}?q={{ busca }}{% endif %}"
+       class="chip {% if not categoria_ativa %}chip--ativo{% endif %}">
+      Todas <span class="chip__num">{{ total_geral }}</span>
+    </a>
+    {% for c in categorias %}
+      <a href="/?categoria={{ c['categoria'] | urlencode }}{% if busca %}&q={{ busca }}{% endif %}"
+         class="chip {% if categoria_ativa == c['categoria'] %}chip--ativo{% endif %}">
+        {{ c['categoria'] }} <span class="chip__num">{{ c['total'] }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+</header>
+
+<main class="conteudo">
+  {% if fotos %}
+    <div class="grade" id="grade">
+      {% for foto in fotos %}
+        <figure class="cartao" data-token="{{ foto['token'] }}" data-nome="{{ foto['nome'] }}">
+          <button type="button" class="cartao__marcar" aria-label="Selecionar {{ foto['nome'] }}"></button>
+          <img src="/miniatura/{{ foto['token'] }}.jpg" alt="{{ foto['nome'] }}" loading="lazy">
+          <figcaption>
+            <span class="cartao__nome">{{ foto['nome'] or 'sem nome' }}</span>
+            <span class="cartao__cat">{{ foto['categoria'] }}</span>
+          </figcaption>
+          <div class="cartao__acoes">
+            <button type="button" class="mini" data-copiar="{{ foto['token'] }}">Copiar link</button>
+            <a class="mini" href="/baixar/{{ foto['token'] }}">Baixar</a>
+            <button type="button" class="mini" data-editar="{{ foto['token'] }}">Editar</button>
+          </div>
+
+          <dialog class="editor" id="editor-{{ foto['token'] }}">
+            <form method="post" action="/foto/{{ foto['token'] }}/editar">
+              <label class="rotulo" for="nome-{{ foto['token'] }}">nome</label>
+              <input id="nome-{{ foto['token'] }}" name="nome" value="{{ foto['nome'] }}" maxlength="120">
+              <label class="rotulo" for="cat-{{ foto['token'] }}">categoria</label>
+              <input id="cat-{{ foto['token'] }}" name="categoria" value="{{ foto['categoria'] }}" list="lista-categorias">
+              <div class="editor__pe">
+                <button type="button" class="mini" data-fechar>Cancelar</button>
+                <button type="submit" class="botao botao--destaque">Salvar</button>
+              </div>
+            </form>
+            <form method="post" action="/foto/{{ foto['token'] }}/excluir" class="editor__excluir"
+                  onsubmit="return confirm('Excluir esta foto do catálogo?')">
+              <button type="submit" class="mini mini--perigo">Excluir foto</button>
+            </form>
+          </dialog>
+        </figure>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="vazio">
+      <p class="rotulo">nada aqui ainda</p>
+      <h2>{% if busca or categoria_ativa %}Nenhuma foto com esse filtro{% else %}Comece pelo primeiro produto{% endif %}</h2>
+      <p>{% if busca or categoria_ativa %}Limpe a busca ou escolha outra categoria.{% else %}Fotografe, envie uma vez e a foto fica disponível para sempre.{% endif %}</p>
+      <a href="/enviar" class="botao botao--destaque">Adicionar fotos</a>
+    </div>
+  {% endif %}
+</main>
+
+<datalist id="lista-categorias">
+  {% for c in categorias %}<option value="{{ c['categoria'] }}">{% endfor %}
+</datalist>
+
+<form class="bandeja" id="bandeja" method="post" action="/baixar-selecionadas">
+  <div class="bandeja__conta"><strong id="bandeja-num">0</strong> selecionadas</div>
+  <div class="bandeja__botoes">
+    <button type="button" class="mini" id="limpar-selecao">Limpar</button>
+    <button type="button" class="mini" id="copiar-links">Copiar links</button>
+    <button type="button" class="mini" id="compartilhar" hidden>Compartilhar</button>
+    <button type="submit" class="botao botao--destaque">Baixar tudo</button>
+  </div>
+  <div id="bandeja-campos"></div>
+</form>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+{% endblock %}
