@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}{{ colecao['titulo'] or 'Fotos dos produtos' }}{% endblock %}
+
+{% block corpo %}
+<header class="topo topo--cliente">
+  <div class="topo__linha">
+    <div class="marca">
+      <svg class="selo"><use href="#sprig"></use></svg>
+      <div>
+        <span class="cliente__marca">{{ marca }}</span>
+        <h1 class="cliente__titulo">{{ colecao['titulo'] or 'Fotos dos produtos' }}</h1>
+      </div>
+    </div>
+    <a class="botao botao--destaque" href="/c/{{ token }}/zip">Baixar todas</a>
+  </div>
+</header>
+
+<main class="conteudo">
+  <p class="apoio">{{ fotos | length }} foto(s). Toque numa imagem para ver em tamanho grande, ou segure o dedo em cima para salvar no celular.</p>
+
+  <div class="grade">
+    {% for foto in fotos %}
+      <figure class="cartao">
+        <a href="/foto/{{ foto['token'] }}.jpg" target="_blank" rel="noopener">
+          <img src="/miniatura/{{ foto['token'] }}.jpg" alt="{{ foto['nome'] }}" loading="lazy">
+        </a>
+        <figcaption>
+          <span class="cartao__nome">{{ foto['nome'] or 'Produto' }}</span>
+          <span class="cartao__cat">{{ foto['categoria'] }}</span>
+        </figcaption>
+        <div class="cartao__acoes">
+          <a class="mini" href="/baixar/{{ foto['token'] }}">Baixar esta</a>
+        </div>
+      </figure>
+    {% endfor %}
+  </div>
+</main>
+
+<footer class="cliente__pe">
+  <svg class="selo"><use href="#sprig"></use></svg>
+  <p>{{ marca }} — ervas, grãos e especiarias</p>
+</footer>
+{% endblock %}

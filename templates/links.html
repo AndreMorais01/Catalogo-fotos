@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}Links enviados{% endblock %}
+
+{% block corpo %}
+<header class="topo">
+  <div class="topo__linha">
+    <a href="/" class="marca">
+      <svg class="selo"><use href="#sprig"></use></svg>
+      <span class="marca__texto">
+        <span class="marca__nome">{{ marca }}</span>
+        <span class="marca__sub">catálogo de fotos</span>
+      </span>
+    </a>
+    <a href="/" class="botao botao--fantasma">Voltar às fotos</a>
+  </div>
+</header>
+
+<main class="conteudo conteudo--estreito">
+  <p class="rotulo">histórico</p>
+  <h1 class="titulo-secao">Links enviados</h1>
+  <p class="apoio">Cada link continua funcionando. Se o mesmo cliente pedir de novo, reenvie o de sempre em vez de montar outro.</p>
+
+  {% if colecoes %}
+    <ul class="lista-links">
+      {% for c in colecoes %}
+        <li class="link-item">
+          <div class="link-item__info">
+            <strong>{{ c['titulo'] or 'Sem nome' }}</strong>
+            <span class="link-item__meta">{{ c['total'] }} foto(s) · {{ c['criado_em'][:10] }}</span>
+          </div>
+          <div class="link-item__acoes">
+            <button type="button" class="mini" data-copiar-link="/c/{{ c['token'] }}">Copiar</button>
+            <a class="mini" href="/c/{{ c['token'] }}" target="_blank" rel="noopener">Abrir</a>
+            <form method="post" action="/colecao/{{ c['token'] }}/excluir"
+                  onsubmit="return confirm('Desativar este link? Quem tiver o endereço deixa de ver as fotos.')">
+              <button type="submit" class="mini mini--perigo">Desativar</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="vazio">
+      <h2>Nenhum link ainda</h2>
+      <p>Selecione fotos na galeria e toque em Criar link.</p>
+      <a href="/" class="botao botao--destaque">Ir para as fotos</a>
+    </div>
+  {% endif %}
+</main>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+{% endblock %}

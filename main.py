@@ -31,6 +31,7 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = Path(os.getenv("DATA_DIR", BASE_DIR / "dados"))
 SENHA = os.getenv("SENHA", "troque-esta-senha")
 CHAVE_SESSAO = os.getenv("CHAVE_SESSAO", "chave-insegura-so-para-testar-local")
+MARCA = os.getenv("MARCA", "Catálogo")
 
 PASTA_ORIGINAIS = DATA_DIR / "originais"
 PASTA_WEB = DATA_DIR / "web"
@@ -70,6 +71,26 @@ def criar_tabelas() -> None:
             """
         )
         con.execute("CREATE INDEX IF NOT EXISTS idx_categoria ON fotos (categoria)")
+        con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS colecoes (
+                id        INTEGER PRIMARY KEY AUTOINCREMENT,
+                token     TEXT    NOT NULL UNIQUE,
+                titulo    TEXT    NOT NULL DEFAULT '',
+                criado_em TEXT    NOT NULL
+            )
+            """
+        )
+        con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS colecao_itens (
+                colecao_token TEXT    NOT NULL,
+                foto_token    TEXT    NOT NULL,
+                ordem         INTEGER NOT NULL DEFAULT 0
+            )
+            """
+        )
+        con.execute("CREATE INDEX IF NOT EXISTS idx_itens ON colecao_itens (colecao_token)")
         con.commit()
 
 
@@ -85,6 +106,7 @@ app.add_middleware(SessionMiddleware, secret_key=CHAVE_SESSAO, max_age=60 * 60 *
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
+templates.env.globals["marca"] = MARCA
 
 
 def exigir_login(request: Request) -> bool:
@@ -314,6 +336,10 @@ def baixar(token: str, original: int = 0):
 
 @app.post("/baixar-selecionadas")
 def baixar_selecionadas(tokens: list[str] = Form(...), _=Depends(exigir_login)):
+    return montar_zip(tokens, f"fotos-{datetime.now().strftime('%d-%m-%Y')}.zip")
+
+
+def montar_zip(tokens: list[str], nome_zip: str) -> StreamingResponse:
     memoria = io.BytesIO()
     with zipfile.ZipFile(memoria, "w", zipfile.ZIP_DEFLATED) as zip_arquivo:
         usados: set[str] = set()
@@ -331,9 +357,88 @@ def baixar_selecionadas(tokens: list[str] = Form(...), _=Depends(exigir_login)):
             usados.add(arquivo)
             zip_arquivo.write(caminho, arquivo)
     memoria.seek(0)
-    hoje = datetime.now().strftime("%d-%m-%Y")
     return StreamingResponse(
         memoria,
         media_type="application/zip",
-        headers={"Content-Disposition": f'attachment; filename="fotos-{hoje}.zip"'},
+        headers={"Content-Disposition": f'attachment; filename="{nome_zip}"'},
     )
+
+
+# --------------------------------------------------------------------------
+# Coleções: um link só com as fotos escolhidas, para mandar pro cliente
+# --------------------------------------------------------------------------
+
+@app.post("/colecao")
+def criar_colecao(request: Request, tokens: list[str] = Form(...), titulo: str = Form(""),
+                  _=Depends(exigir_login)):
+    token_colecao = secrets.token_urlsafe(6)
+    with closing(conectar()) as con:
+        con.execute(
+            "INSERT INTO colecoes (token, titulo, criado_em) VALUES (?, ?, ?)",
+            (token_colecao, titulo.strip()[:80], datetime.now().isoformat(timespec="seconds")),
+        )
+        con.executemany(
+            "INSERT INTO colecao_itens (colecao_token, foto_token, ordem) VALUES (?, ?, ?)",
+            [(token_colecao, foto, i) for i, foto in enumerate(tokens)],
+        )
+        con.commit()
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme)
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host", request.url.netloc)
+    return {"url": f"{proto}://{host}/c/{token_colecao}", "total": len(tokens)}
+
+
+def fotos_da_colecao(token: str) -> tuple[sqlite3.Row, list[sqlite3.Row]]:
+    with closing(conectar()) as con:
+        colecao = con.execute("SELECT * FROM colecoes WHERE token = ?", (token,)).fetchone()
+        if colecao is None:
+            raise HTTPException(404, "Este link não existe mais")
+        fotos = con.execute(
+            """
+            SELECT f.* FROM colecao_itens i
+            JOIN fotos f ON f.token = i.foto_token
+            WHERE i.colecao_token = ?
+            ORDER BY i.ordem
+            """,
+            (token,),
+        ).fetchall()
+    return colecao, fotos
+
+
+@app.get("/c/{token}", response_class=HTMLResponse)
+def ver_colecao(request: Request, token: str):
+    colecao, fotos = fotos_da_colecao(token)
+    return templates.TemplateResponse(
+        request, "colecao.html", {"colecao": colecao, "fotos": fotos, "token": token}
+    )
+
+
+@app.get("/c/{token}/zip")
+def baixar_colecao(token: str):
+    colecao, fotos = fotos_da_colecao(token)
+    nome = limpar_nome(colecao["titulo"] or "fotos")
+    return montar_zip([f["token"] for f in fotos], f"{nome}.zip")
+
+
+@app.get("/links", response_class=HTMLResponse)
+def listar_links(request: Request, _=Depends(exigir_login)):
+    with closing(conectar()) as con:
+        colecoes = con.execute(
+            """
+            SELECT c.*, COUNT(i.foto_token) AS total
+            FROM colecoes c
+            LEFT JOIN colecao_itens i ON i.colecao_token = c.token
+            GROUP BY c.token
+            ORDER BY c.id DESC
+            LIMIT 100
+            """
+        ).fetchall()
+    return templates.TemplateResponse(request, "links.html", {"colecoes": colecoes})
+
+
+@app.post("/colecao/{token}/excluir")
+def excluir_colecao(token: str, _=Depends(exigir_login)):
+    with closing(conectar()) as con:
+        con.execute("DELETE FROM colecao_itens WHERE colecao_token = ?", (token,))
+        con.execute("DELETE FROM colecoes WHERE token = ?", (token,))
+        con.commit()
+    return RedirectResponse("/links", status_code=303)

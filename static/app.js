@@ -56,6 +56,14 @@
     });
   });
 
+  // Copiar link de uma coleção (página de links)
+  document.querySelectorAll("[data-copiar-link]").forEach((botao) => {
+    botao.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(location.origin + botao.dataset.copiarLink);
+      mostrarAviso("Link copiado");
+    });
+  });
+
   // Editar
   document.querySelectorAll("[data-editar]").forEach((botao) => {
     botao.addEventListener("click", () => {
@@ -73,13 +81,36 @@
     atualizarBandeja();
   });
 
-  document.getElementById("copiar-links")?.addEventListener("click", async () => {
-    const texto = [...selecionadas].map(linkDe).join("\n");
-    await navigator.clipboard.writeText(texto);
-    mostrarAviso(`${selecionadas.size} link(s) copiados`);
+  // Criar um link só com as fotos selecionadas
+  const modal = document.getElementById("pronto");
+  document.getElementById("criar-link")?.addEventListener("click", async () => {
+    if (!selecionadas.size) return;
+    const titulo = prompt("Para quem é? (aparece no topo da página do cliente)", "") ?? "";
+    const dados = new FormData();
+    selecionadas.forEach((token) => dados.append("tokens", token));
+    dados.append("titulo", titulo);
+    try {
+      const resposta = await fetch("/colecao", { method: "POST", body: dados });
+      if (!resposta.ok) throw new Error("falhou");
+      const { url, total } = await resposta.json();
+      document.getElementById("pronto-url").value = url;
+      document.getElementById("pronto-total").textContent = total;
+      document.getElementById("pronto-whatsapp").href =
+        `https://wa.me/?text=${encodeURIComponent((titulo ? titulo + " — " : "") + url)}`;
+      try { await navigator.clipboard.writeText(url); } catch (e) {}
+      modal.showModal();
+    } catch (erro) {
+      mostrarAviso("Não deu para criar o link. Tente de novo.");
+    }
   });
 
-  // Compartilhar direto no WhatsApp (celular)
+  document.getElementById("pronto-copiar")?.addEventListener("click", async () => {
+    const campo = document.getElementById("pronto-url");
+    await navigator.clipboard.writeText(campo.value);
+    mostrarAviso("Link copiado");
+  });
+
+  // Compartilhar os arquivos direto (celular)
   const botaoCompartilhar = document.getElementById("compartilhar");
   if (botaoCompartilhar && navigator.canShare && navigator.canShare({ files: [new File([""], "t.jpg")] })) {
     botaoCompartilhar.hidden = false;

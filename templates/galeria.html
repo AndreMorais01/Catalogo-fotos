@@ -4,8 +4,15 @@
 {% block corpo %}
 <header class="topo">
   <div class="topo__linha">
-    <a href="/" class="marca">Catálogo<span>de fotos</span></a>
+    <a href="/" class="marca">
+      <svg class="selo"><use href="#sprig"></use></svg>
+      <span class="marca__texto">
+        <span class="marca__nome">{{ marca }}</span>
+        <span class="marca__sub">catálogo de fotos</span>
+      </span>
+    </a>
     <div class="topo__acoes">
+      <a href="/links" class="botao botao--fantasma">Links</a>
       <a href="/enviar" class="botao botao--destaque">Adicionar fotos</a>
       <a href="/sair" class="botao botao--fantasma">Sair</a>
     </div>
@@ -69,6 +76,7 @@
     </div>
   {% else %}
     <div class="vazio">
+      <svg class="selo selo--grande"><use href="#sprig"></use></svg>
       <p class="rotulo">nada aqui ainda</p>
       <h2>{% if busca or categoria_ativa %}Nenhuma foto com esse filtro{% else %}Comece pelo primeiro produto{% endif %}</h2>
       <p>{% if busca or categoria_ativa %}Limpe a busca ou escolha outra categoria.{% else %}Fotografe, envie uma vez e a foto fica disponível para sempre.{% endif %}</p>
@@ -85,12 +93,24 @@
   <div class="bandeja__conta"><strong id="bandeja-num">0</strong> selecionadas</div>
   <div class="bandeja__botoes">
     <button type="button" class="mini" id="limpar-selecao">Limpar</button>
-    <button type="button" class="mini" id="copiar-links">Copiar links</button>
-    <button type="button" class="mini" id="compartilhar" hidden>Compartilhar</button>
-    <button type="submit" class="botao botao--destaque">Baixar tudo</button>
+    <button type="submit" class="mini">Baixar .zip</button>
+    <button type="button" class="mini" id="compartilhar" hidden>Enviar arquivos</button>
+    <button type="button" class="botao botao--destaque" id="criar-link">Criar link</button>
   </div>
   <div id="bandeja-campos"></div>
 </form>
+
+<dialog class="pronto" id="pronto">
+  <p class="rotulo">link criado</p>
+  <h2 class="pronto__titulo">Pronto para mandar</h2>
+  <p class="pronto__texto"><span id="pronto-total">0</span> fotos num link só. O cliente abre no navegador, amplia e salva o que quiser.</p>
+  <input type="text" id="pronto-url" readonly>
+  <div class="pronto__botoes">
+    <button type="button" class="mini" id="pronto-copiar">Copiar link</button>
+    <a class="botao botao--destaque" id="pronto-whatsapp" target="_blank" rel="noopener">Abrir no WhatsApp</a>
+  </div>
+  <button type="button" class="mini pronto__fechar" data-fechar>Fechar</button>
+</dialog>
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 {% endblock %}

@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% block titulo %}Entrar — Catálogo de fotos{% endblock %}
+{% block titulo %}Entrar — {{ marca }}{% endblock %}
 
 {% block corpo %}
 <main class="entrada">
   <div class="entrada__caixa">
-    <p class="rotulo">acesso interno</p>
+    <svg class="selo selo--grande"><use href="#sprig"></use></svg>
+    <p class="rotulo">{{ marca }}</p>
     <h1 class="entrada__titulo">Catálogo<br>de fotos</h1>
-    <p class="entrada__texto">As fotos dos produtos, prontas para mandar pro cliente.</p>
+    <p class="entrada__texto">Ervas, grãos e especiarias fotografados uma vez, prontos para mandar ao cliente.</p>
 
     <form method="post" action="/entrar" class="entrada__form">
       <label for="senha" class="rotulo">senha</label>

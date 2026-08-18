@@ -9,7 +9,8 @@ Sobe a foto uma vez, marca a categoria e reaproveita toda vez que um cliente ped
 - **Três versões de cada foto, geradas sozinhas**: o arquivo original guardado, uma versão web de 1800px (leve, ideal pro WhatsApp) e uma miniatura para a galeria carregar rápido.
 - **Categorias** com contagem, filtro e busca.
 - **Link direto por foto** — endereço secreto, o cliente abre sem senha e não enxerga o resto do catálogo.
-- **Seleção múltipla**: marca várias fotos e baixa tudo num .zip, copia todos os links de uma vez ou compartilha direto no WhatsApp (botão aparece só no celular).
+- **Link de seleção** — marca as fotos que o cliente pediu, aperta **Criar link** e sai um endereço só. O cliente abre no navegador, amplia, salva uma a uma ou baixa todas. Tem botão para abrir direto no WhatsApp.
+- **Histórico de links** em `/links`: cada link continua valendo, dá para reenviar ao mesmo cliente ou desativar.
 
 ## Rodar no seu computador (Windows)
 
@@ -45,7 +46,9 @@ O `Procfile` já traz o comando de subida, então o Railway não precisa de mais
 
 ## Como fica o dia a dia
 
-Cliente pede foto da canela no WhatsApp → você abre o site no celular, busca "canela", toca no círculo da foto e usa **Compartilhar** (manda o arquivo direto) ou **Copiar link** (cola o endereço na conversa).
+Cliente pede as fotos de canela, cravo e anis → você abre o site no celular, marca as três, aperta **Criar link**, escreve o nome do cliente e toca em **Abrir no WhatsApp**. Ele recebe um endereço só e vê as três fotos.
+
+Para uma foto só, o botão **Copiar link** dentro do cartão resolve mais rápido.
 
 ## Estrutura dos arquivos
 
@@ -64,5 +67,6 @@ dados/               criada sozinha: banco SQLite + as três pastas de imagens
 | `SENHA` | senha de acesso | `troque-esta-senha` |
 | `CHAVE_SESSAO` | assina o cookie de login | chave insegura de teste |
 | `DATA_DIR` | onde ficam banco e imagens | `./dados` |
+| `MARCA` | nome que aparece no topo e na página do cliente | `Catálogo` |
 
 Troque `SENHA` e `CHAVE_SESSAO` antes de colocar no ar.
