@@ -4,10 +4,10 @@
 {% block corpo %}
 <main class="entrada">
   <div class="entrada__caixa">
-    <svg class="selo selo--grande"><use href="#sprig"></use></svg>
+    <img class="selo selo--grande" src="/static/logo.png" alt="{{ marca }}">
     <p class="rotulo">{{ marca }}</p>
     <h1 class="entrada__titulo">Catálogo<br>de fotos</h1>
-    <p class="entrada__texto">Ervas, grãos e especiarias fotografados uma vez, prontos para mandar ao cliente.</p>
+    <p class="entrada__texto">As fotos do catálogo, prontas para mandar ao cliente.</p>
 
     <form method="post" action="/entrar" class="entrada__form">
       <label for="senha" class="rotulo">senha</label>

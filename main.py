@@ -31,7 +31,7 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = Path(os.getenv("DATA_DIR", BASE_DIR / "dados"))
 SENHA = os.getenv("SENHA", "troque-esta-senha")
 CHAVE_SESSAO = os.getenv("CHAVE_SESSAO", "chave-insegura-so-para-testar-local")
-MARCA = os.getenv("MARCA", "Catálogo")
+MARCA = os.getenv("MARCA", "Mundo Orgânico")
 
 PASTA_ORIGINAIS = DATA_DIR / "originais"
 PASTA_WEB = DATA_DIR / "web"

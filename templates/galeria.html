@@ -5,7 +5,7 @@
 <header class="topo">
   <div class="topo__linha">
     <a href="/" class="marca">
-      <svg class="selo"><use href="#sprig"></use></svg>
+      <img class="selo" src="/static/logo.png" alt="">
       <span class="marca__texto">
         <span class="marca__nome">{{ marca }}</span>
         <span class="marca__sub">catálogo de fotos</span>
@@ -76,7 +76,7 @@
     </div>
   {% else %}
     <div class="vazio">
-      <svg class="selo selo--grande"><use href="#sprig"></use></svg>
+      <img class="selo selo--grande" src="/static/logo.png" alt="{{ marca }}">
       <p class="rotulo">nada aqui ainda</p>
       <h2>{% if busca or categoria_ativa %}Nenhuma foto com esse filtro{% else %}Comece pelo primeiro produto{% endif %}</h2>
       <p>{% if busca or categoria_ativa %}Limpe a busca ou escolha outra categoria.{% else %}Fotografe, envie uma vez e a foto fica disponível para sempre.{% endif %}</p>

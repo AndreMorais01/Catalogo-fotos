@@ -5,7 +5,7 @@
 <header class="topo topo--cliente">
   <div class="topo__linha">
     <div class="marca">
-      <svg class="selo"><use href="#sprig"></use></svg>
+      <img class="selo" src="/static/logo.png" alt="">
       <div>
         <span class="cliente__marca">{{ marca }}</span>
         <h1 class="cliente__titulo">{{ colecao['titulo'] or 'Fotos dos produtos' }}</h1>
@@ -37,7 +37,7 @@
 </main>
 
 <footer class="cliente__pe">
-  <svg class="selo"><use href="#sprig"></use></svg>
-  <p>{{ marca }} — ervas, grãos e especiarias</p>
+  <img class="selo" src="/static/logo.png" alt="">
+  <p>{{ marca }} — Distribuidora de Alimentos</p>
 </footer>
 {% endblock %}
